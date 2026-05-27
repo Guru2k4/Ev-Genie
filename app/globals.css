@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+:root {
+  --blue: #1a6fdb;
+  --blue-light: #4da3ff;
+  --accent: #00d4ff;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ── Grid background ── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(26,111,219,0.4) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26,111,219,0.4) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ─────────────────────────────────────────────
+   FIXED ANIMATED BACKGROUND LOGO
+   GPU-only: transform + opacity, no layout ops
+───────────────────────────────────────────── */
+
+/* 1. Slow float  */
+@keyframes bgLogoFloat {
+  0%   { transform: translateY(0px)   rotate(0deg)   scale(1.00); }
+  25%  { transform: translateY(-18px) rotate(0.8deg) scale(1.02); }
+  50%  { transform: translateY(-28px) rotate(0deg)   scale(1.04); }
+  75%  { transform: translateY(-14px) rotate(-0.8deg)scale(1.02); }
+  100% { transform: translateY(0px)   rotate(0deg)   scale(1.00); }
+}
+
+/* 2. Soft glow pulse (opacity only) */
+@keyframes bgLogoGlow {
+  0%, 100% { opacity: 0.18; }
+  40%       { opacity: 0.28; }
+  60%       { opacity: 0.22; }
+}
+
+/* 3. Outer halo pulse */
+@keyframes bgHaloPulse {
+  0%, 100% { opacity: 0.10; transform: scale(1.00); }
+  50%       { opacity: 0.20; transform: scale(1.06); }
+}
+
+.bg-logo-fixed {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  /* centre + GPU float */
+  transform: translate(-50%, -50%);
+  width: min(70vw, 680px);
+  height: min(70vw, 680px);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  /* combined animation: float 18s + glow 6s */
+  animation:
+    bgLogoFloat 18s ease-in-out infinite,
+    bgLogoGlow  6s  ease-in-out infinite;
+  /* start centred before JS hydrates */
+  margin-left: calc(min(70vw, 680px) / -2);
+  margin-top:  calc(min(70vw, 680px) / -2);
+}
+
+/* Use CSS filter for glow — no extra DOM nodes */
+.bg-logo-fixed img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter:
+    blur(1px)
+    drop-shadow(0 0 40px rgba(26,111,219,0.55))
+    drop-shadow(0 0 80px rgba(0,212,255,0.30));
+}
+
+/* Outer halo ring */
+.bg-logo-halo {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(80vw, 760px);
+  height: min(80vw, 760px);
+  border-radius: 50%;
+  border: 1px solid rgba(26,111,219,0.12);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  animation: bgHaloPulse 8s ease-in-out infinite;
+  margin-left: calc(min(80vw, 760px) / -2);
+  margin-top:  calc(min(80vw, 760px) / -2);
+}
+
+/* Pause on reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .bg-logo-fixed, .bg-logo-halo {
+    animation: none;
+  }
+}
+
+/* ── Hero float ── */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-12px); }
+}
+.animate-float { animation: float 4s ease-in-out infinite; }
+
+/* ── Fade up ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeup { animation: fadeUp 0.6s ease-out both; }
+
+/* ── Success pop ── */
+@keyframes successPop {
+  0%   { transform: scale(0.7); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.animate-successpop { animation: successPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both; }
+
+/* ── Pulse glow ── */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+  50%       { opacity: 1;   transform: translate(-50%,-50%) scale(1.08); }
+}
+.animate-pulseglow {
+  animation: pulseGlow 2s ease-in-out infinite;
+  position: absolute; top: 50%; left: 50%;
+  width: 100%; height: 100%;
+  background: radial-gradient(ellipse at center, rgba(26,111,219,0.1) 0%, transparent 70%);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ── Scroll progress bar ── */
+#scroll-line {
+  position: fixed;
+  top: 70px; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1a6fdb, #4da3ff);
+  z-index: 998;
+  width: 0%;
+  transition: width 0.1s;
+}
+
+/* ── Font helpers ── */
+.font-orbitron { font-family: 'Orbitron', sans-serif; }
+.font-rajdhani  { font-family: 'Rajdhani', sans-serif; }
